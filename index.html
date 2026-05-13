@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SM-F-01 | แบบรับความต้องการของลูกค้า</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --primary-light: #2457a0;
+    --accent: #e85d04;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --border: #d0d9e8;
+    --border-focus: #2457a0;
+    --text: #1c2b3a;
+    --text-muted: #6b7c93;
+    --label: #3a4f6a;
+    --section-bg: #eef3fa;
+    --section-title: #1a3a5c;
+    --input-bg: #fff;
+    --success: #0a8a5a;
+    --danger: #c0392b;
+    --shadow: 0 2px 16px rgba(26,58,92,0.10);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* HEADER */
+  .form-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 16px rgba(26,58,92,0.22);
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .form-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.01em; line-height: 1.3; }
+  .form-subtitle { font-size: 0.78rem; opacity: 0.8; margin-top: 2px; }
+  .doc-badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.32);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+
+  /* TABS */
+  .record-bar {
+    background: var(--primary);
+    border-bottom: 2px solid var(--primary-light);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .record-bar::-webkit-scrollbar { display: none; }
+  .record-bar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+  }
+  .rec-tab {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: rgba(255,255,255,0.8);
+    border-radius: 18px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.18s;
+    font-family: inherit;
+  }
+  .rec-tab.active { background: #fff; color: var(--primary); font-weight: 700; }
+  .rec-tab:hover:not(.active) { background: rgba(255,255,255,0.22); }
+  .btn-new-record {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 18px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+    margin-left: auto;
+    transition: opacity 0.15s;
+  }
+  .btn-new-record:hover { opacity: 0.88; }
+
+  /* MAIN CONTENT */
+  .form-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 18px 14px 0;
+  }
+
+  /* SECTION */
+  .section {
+    background: var(--card);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .section-header {
+    background: var(--section-bg);
+    border-bottom: 2px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-num {
+    background: var(--primary);
+    color: white;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--section-title);
+  }
+  .section-title-en { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+  .section-body { padding: 14px 16px; }
+
+  /* FORM FIELDS */
+  .field-row {
+    display: grid;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .field-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .field-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .field-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .field-row.cols-1 { grid-template-columns: 1fr; }
+
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-group.span-2 { grid-column: span 2; }
+  .field-group.span-3 { grid-column: span 3; }
+  .field-group.span-4 { grid-column: span 4; }
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--label);
+  }
+  label .label-en { font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"],
+  input[type="number"], textarea, select {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(36,87,160,0.13);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236b7c93' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+  /* CHECKBOX GROUPS */
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .check-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.83rem;
+    cursor: pointer;
+    padding: 5px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: #f8fafd;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .check-label:hover { border-color: var(--primary-light); background: #eef3fa; }
+  .check-label input[type="checkbox"] { display: none; }
+  .check-label.checked { border-color: var(--primary-light); background: #dde9f7; color: var(--primary); font-weight: 600; }
+  .check-label .check-icon { width: 16px; height: 16px; border: 1.5px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; background: white; transition: all 0.15s; }
+  .check-label.checked .check-icon { background: var(--primary-light); border-color: var(--primary-light); }
+  .check-icon svg { display: none; }
+  .check-label.checked .check-icon svg { display: block; }
+
+  /* SPEC TABLE */
+  .spec-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
+  .spec-table { width: 100%; border-collapse: collapse; min-width: 900px; font-size: 0.82rem; }
+  .spec-table th {
+    background: var(--primary);
+    color: white;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .spec-table td {
+    padding: 4px 4px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .spec-table input[type="text"], .spec-table input[type="number"] {
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 5px 6px;
+    font-size: 0.82rem;
+    background: transparent;
+    min-width: 60px;
+    width: 100%;
+  }
+  .spec-table input:focus { background: white; border-color: var(--border-focus); }
+  .spec-table tr:nth-child(even) { background: #f8fafd; }
+  .spec-table .row-num { text-align: center; font-weight: 700; color: var(--text-muted); width: 32px; }
+  .spec-total-row { background: var(--section-bg) !important; font-weight: 700; color: var(--primary); }
+  .spec-total-row td { border-top: 2px solid var(--primary); padding: 8px 6px; font-size: 0.82rem; }
+
+  /* SIGNATURE SECTION */
+  .sig-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .sig-block { text-align: center; }
+  .sig-line {
+    border-bottom: 1.5px dashed var(--border);
+    margin: 10px 8px 6px;
+    height: 44px;
+    background: repeating-linear-gradient(0deg, transparent, transparent 43px, var(--border) 43px, var(--border) 44px);
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 2px;
+  }
+  .sig-name-field { font-size: 0.8rem; color: var(--text-muted); }
+  .sig-title-label { font-size: 0.76rem; color: var(--label); font-weight: 600; margin-top: 4px; }
+  .sig-date-field { margin-top: 6px; }
+
+  /* REFERENCE SECTION */
+  .ref-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 10px;
+  }
+  .ref-sep { color: var(--text-muted); font-size: 0.78rem; text-align: center; padding-bottom: 8px; }
+
+  /* RESULT BADGE */
+  .result-select-wrap { position: relative; }
+  .result-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .result-badge.win { background: #d4f5e4; color: #0a8a5a; }
+  .result-badge.lose { background: #fde8e6; color: #c0392b; }
+  .result-badge.pending { background: #fff3cd; color: #b07d00; }
+
+  /* BOTTOM ACTION BAR */
+  .action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: white;
+    border-top: 1.5px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    box-shadow: 0 -4px 16px rgba(26,58,92,0.10);
+  }
+  .action-bar-inner { max-width: 900px; width: 100%; display: flex; gap: 10px; }
+
+  .btn {
+    padding: 11px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+    transition: all 0.18s;
+    display: flex; align-items: center; gap: 6px; justify-content: center;
+  }
+  .btn-primary { background: var(--primary); color: white; flex: 1; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-secondary { background: var(--bg); color: var(--primary); border: 1.5px solid var(--border); flex: 0 0 auto; }
+  .btn-secondary:hover { background: var(--section-bg); }
+  .btn-danger { background: #fde8e6; color: var(--danger); border: 1.5px solid #f5c6c0; flex: 0 0 auto; }
+  .btn-danger:hover { background: #f9d0cc; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--success);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 9999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--danger); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,58,92,0.45);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 8px 40px rgba(26,58,92,0.22);
+    padding: 24px;
+    max-width: 420px;
+    width: 100%;
+  }
+  .modal-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+  .modal-body { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 10px; }
+
+  /* RECORD LIST MODAL */
+  .record-list { max-height: 60vh; overflow-y: auto; margin-top: 10px; }
+  .record-item {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .record-item:hover { border-color: var(--primary-light); background: var(--section-bg); }
+  .record-item-title { font-weight: 700; font-size: 0.88rem; color: var(--primary); }
+  .record-item-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; }
+  .record-item-del { color: var(--danger); font-size: 1.1rem; padding: 2px 6px; cursor: pointer; border-radius: 4px; }
+  .record-item-del:hover { background: #fde8e6; }
+
+  @media (max-width: 600px) {
+    .field-row.cols-3 { grid-template-columns: 1fr 1fr; }
+    .field-row.cols-4 { grid-template-columns: 1fr 1fr; }
+    .sig-grid { grid-template-columns: 1fr; gap: 20px; }
+    .form-title { font-size: 0.95rem; }
+    .ref-row { grid-template-columns: 1fr; }
+    .ref-sep { display: none; }
+  }
+  @media (max-width: 400px) {
+    .field-row.cols-3, .field-row.cols-2 { grid-template-columns: 1fr; }
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+  .required-mark { color: var(--accent); margin-left: 2px; }
+  .total-display {
+    background: var(--section-bg);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .total-num { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+  .total-label { font-size: 0.8rem; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="form-header">
+  <div class="header-row">
+    <div>
+      <div class="form-title">แบบรับความต้องการของลูกค้า</div>
+      <div class="form-subtitle">Customer Requisition Form</div>
+    </div>
+    <div class="doc-badge">SM-F-01 Rev.05</div>
+  </div>
+</div>
+
+<!-- RECORD BAR -->
+<div class="record-bar">
+  <div class="record-bar-inner" id="recordBar">
+    <!-- tabs injected by JS -->
+    <button class="btn-new-record" onclick="newRecord()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+      บันทึกใหม่
+    </button>
+  </div>
+</div>
+
+<!-- MAIN FORM -->
+<div class="form-wrap">
+
+  <!-- S1: ข้อมูลลูกค้า -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">ข้อมูลลูกค้า <span class="section-title-en">/ Customer Information</span></div>
+    </div>
+    <div class="section-body">
+      <div class="field-row cols-3">
+        <div class="field-group">
+          <label>เลขที่รับเรื่อง <span class="required-mark">*</span></label>
+          <input type="text" id="f_docno" placeholder="เช่น SM-2025-001">
+        </div>
+        <div class="field-group">
+          <label>วันที่รับเรื่อง <span class="required-mark">*</span></label>
+          <input type="date" id="f_date">
+        </div>
+        <div class="field-group">
+          <label>รับเรื่องโดย</label>
+          <input type="text" id="f_by" placeholder="ชื่อพนักงาน">
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field-group span-2">
+          <label>บริษัท / ชื่อลูกค้า <span class="required-mark">*</span></label>
+          <input type="text" id="f_company" placeholder="ชื่อบริษัทหรือลูกค้า">
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field-group">
+          <label>สถานที่ใช้งาน</label>
+          <input type="text" id="f_location" placeholder="สถานที่ / Site">
+        </div>
+        <div class="field-group">
+          <label>ที่อยู่</label>
+          <input type="text" id="f_address" placeholder="ที่อยู่">
+        </div>
+      </div>
+      <div class="field-row cols-4">
+        <div class="field-group">
+          <label>โทรศัพท์</label>
+          <input type="tel" id="f_tel" placeholder="02-xxx-xxxx">
+        </div>
+        <div class="field-group">
+          <label>ผู้ติดต่อ</label>
+          <input type="text" id="f_contact" placeholder="ชื่อผู้ติดต่อ">
+        </div>
+        <div class="field-group">
+          <label>โทร (ผู้ติดต่อ)</label>
+          <input type="tel" id="f_contact_tel" placeholder="08x-xxx-xxxx">
+        </div>
+        <div class="field-group">
+          <label>Email / Line</label>
+          <input type="email" id="f_email" placeholder="email หรือ Line ID">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2: ความต้องการ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">ความต้องการและประเภทสินค้า <span class="section-title-en">/ Requirement & Product Type</span></div>
+    </div>
+    <div class="section-body">
+
+      <!-- ความต้องการ -->
+      <div class="field-group" style="margin-bottom:12px;">
+        <label>ความต้องการ</label>
+        <div class="check-group" id="req_group">
+          <label class="check-label"><input type="checkbox" value="ซื้อใหม่"><span class="check-icon"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ซื้อใหม่</label>
+          <label class="check-label"><input type="checkbox" value="ซื้อมือสอง"><span class="check-icon"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ซื้อมือสอง</label>
+          <label class="check-label" id="req_rent_new_label"><input type="checkbox" value="เช่าใหม่" id="req_rent_new"><span class="check-icon"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>เช่าใหม่</label>
+          <label class="check-label" id="req_rent_used_label"><input type="checkbox" value="เช่ามือสอง" id="req_rent_used"><span class="check-icon"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>เช่ามือสอง</label>
+          <label class="check-label"><input type="checkbox" value="อื่นๆ_req"><span class="check-icon"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>อื่นๆ</label>
+        </div>
+      </div>
+
+      <!-- ตัวเลือกเช่า (แสดงเมื่อเลือกเช่าใหม่หรือเช่ามือสอง) -->
+      <div id="rent_sub_panel" style="display:none; background:var(--section-bg); border:1.5px solid var(--border-focus); border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--primary-light); margin-bottom:8px;">📋 รายละเอียดการเช่า</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <div>
+            <div style="font-size:0.78rem; font-weight:600; color:var(--label); margin-bottom:5px;">ประเภทการเช่า</div>
+            <div class="check-group" id="rent_type_group">
+              <label class="check-label"><input type="checkbox" value="รายวัน"><span class="check-icon"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>รายวัน</label>
+              <label class="check-label"><input type="checkbox" value="รายเดือน"><span class="check-icon"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>รายเดือน</label>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:0.78rem; font-weight:600; color:var(--label); margin-bottom:5px;">จำนวน (วัน/เดือน)</div>
+            <input type="number" id="f_rent_duration" placeholder="0" min="1" style="width:110px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- อื่นๆ ระบุ -->
+      <div class="field-row cols-2" style="margin-bottom:12px;">
+        <div class="field-group">
+          <label>อื่นๆ (ระบุ)</label>
+          <input type="text" id="f_req_other" placeholder="ระบุรายละเอียด">
+        </div>
+      </div>
+
+      <div class="field-row cols-2">
+        <div class="field-group">
+          <label>สภาพพื้นที่ใช้งาน</label>
+          <select id="f_area">
+            <option value="">-- เลือก --</option>
+            <option>ในร่ม (Indoor)</option>
+            <option>กลางแจ้ง (Outdoor)</option>
+            <option>ในร่ม + กลางแจ้ง</option>
+            <option>ห้องเย็น (Cold Room)</option>
+            <option>พื้นที่ระเบิด (Explosion-Proof)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>กะทำงาน/วัน</label>
+          <select id="f_shift">
+            <option value="">-- เลือก --</option>
+            <option>1 กะ (8 ชม.)</option>
+            <option>2 กะ (16 ชม.)</option>
+            <option>3 กะ (24 ชม.)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field-group">
+          <label>อุณหภูมิใช้งาน</label>
+          <input type="text" id="f_temp" placeholder="เช่น -20°C ถึง 40°C">
+        </div>
+        <div class="field-group">
+          <label>ลักษณะสินค้า</label>
+          <input type="text" id="f_goods" placeholder="เช่น กล่องกระดาษ, ถัง, ของเหลว">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3: สเปก -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">รายละเอียดสเปกการใช้งาน <span class="section-title-en">/ Specification Details</span></div>
+    </div>
+    <div class="section-body">
+      <div class="spec-table-wrap">
+        <table class="spec-table" id="specTable">
+          <thead>
+            <tr>
+              <th rowspan="2">#</th>
+              <th rowspan="2">Type</th>
+              <th colspan="4" style="background:#14335a; border-bottom:1px solid rgba(255,255,255,0.3);">Engine</th>
+              <th rowspan="2">Brand</th>
+              <th rowspan="2">Model</th>
+              <th rowspan="2">Capacity (Ton)</th>
+              <th rowspan="2">Mast</th>
+              <th rowspan="2">Fork (mm.)</th>
+              <th rowspan="2">Tire</th>
+              <th rowspan="2">Attachment</th>
+              <th rowspan="2">Special Safety</th>
+              <th rowspan="2">จำนวน (คัน)</th>
+              <th rowspan="2">ราคา (คัน)</th>
+              <th rowspan="2">หมายเหตุ</th>
+            </tr>
+            <tr>
+              <th style="background:#14335a; font-size:0.7rem; padding:5px 4px;">Diesel</th>
+              <th style="background:#14335a; font-size:0.7rem; padding:5px 4px;">LPG</th>
+              <th style="background:#14335a; font-size:0.7rem; padding:5px 4px;">Lead-Acid<br>Electric</th>
+              <th style="background:#14335a; font-size:0.7rem; padding:5px 4px;">Lithium<br>Electric</th>
+            </tr>
+          </thead>
+          <tbody id="specBody">
+          </tbody>
+          <tfoot>
+            <tr class="spec-total-row">
+              <td colspan="14" style="text-align:right; padding-right:12px;">รวมจำนวนเครื่องทั้งหมด / Total Units :</td>
+              <td id="totalUnits" style="text-align:center; font-size:1rem;">0</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="total-display">
+        <span class="total-num" id="totalUnitsDisplay">0</span>
+        <div><div style="font-size:0.82rem;font-weight:700;color:var(--primary)">คัน</div><div class="total-label">รวมทั้งหมด</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4: ข้อมูลเพื่อการเสนอราคา -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">ข้อมูลเพื่อการเสนอราคา <span class="section-title-en">/ Pricing Reference</span></div>
+    </div>
+    <div class="section-body">
+      <div class="field-row cols-3">
+        <div class="field-group span-2">
+          <label>ข้อมูลคู่แข่ง (ถ้ามี)</label>
+          <input type="text" id="f_competitor" placeholder="ชื่อคู่แข่ง / แบรนด์">
+        </div>
+        <div class="field-group"></div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field-group">
+          <label>งบประมาณ (บาท/เดือน)</label>
+          <input type="number" id="f_budget" placeholder="0" min="0">
+        </div>
+        <div class="field-group">
+          <label>ระยะสัญญา (ปี)</label>
+          <select id="f_contract">
+            <option value="">-- เลือก --</option>
+            <option>1 ปี</option>
+            <option>2 ปี</option>
+            <option>3 ปี</option>
+            <option>4 ปี</option>
+            <option>5 ปี</option>
+            <option>อื่นๆ</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row cols-1">
+        <div class="field-group">
+          <label>เงื่อนไขพิเศษ</label>
+          <textarea id="f_conditions" placeholder="ระบุเงื่อนไขพิเศษ (ถ้ามี)"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5: หมายเหตุ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">หมายเหตุ / รายละเอียดเพิ่มเติม <span class="section-title-en">/ Remarks</span></div>
+    </div>
+    <div class="section-body">
+      <div class="field-group">
+        <textarea id="f_remarks" placeholder="บันทึกหมายเหตุหรือรายละเอียดเพิ่มเติม..." style="min-height:90px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- S6: ลายเซ็น -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-title">ลายเซ็นผู้เกี่ยวข้อง <span class="section-title-en">/ Authorized Signatures</span></div>
+    </div>
+    <div class="section-body">
+      <div class="sig-grid">
+        <div class="sig-block">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--label)">ผู้รับเรื่อง</div>
+          <div class="field-group" style="margin-top:6px;"><input type="text" id="f_sig1_name" placeholder="ชื่อ-สกุล"></div>
+          <div class="sig-title-label">(Sales / พนักงานขาย)</div>
+          <div class="sig-date-field"><label style="font-size:0.76rem;">วันที่</label><input type="date" id="f_sig1_date"></div>
+        </div>
+        <div class="sig-block">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--label)">ผู้ตรวจสอบ</div>
+          <div class="field-group" style="margin-top:6px;"><input type="text" id="f_sig2_name" placeholder="ชื่อ-สกุล"></div>
+          <div class="sig-title-label">(Sales Manager)</div>
+          <div class="sig-date-field"><label style="font-size:0.76rem;">วันที่</label><input type="date" id="f_sig2_date"></div>
+        </div>
+        <div class="sig-block">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--label)">อนุมัติราคา</div>
+          <div class="field-group" style="margin-top:6px;"><input type="text" id="f_sig3_name" placeholder="ชื่อ-สกุล"></div>
+          <div class="sig-title-label">(Director / ผู้บริหาร)</div>
+          <div class="sig-date-field"><label style="font-size:0.76rem;">วันที่</label><input type="date" id="f_sig3_date"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S7: ข้อมูลอ้างอิง -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-title">ข้อมูลอ้างอิง <span class="section-title-en">/ Reference Information</span></div>
+    </div>
+    <div class="section-body">
+      <div class="ref-row">
+        <div class="field-group"><label>Quotation No.</label><input type="text" id="f_quot_no" placeholder="QT-xxxx"></div>
+        <div class="ref-sep">วันที่</div>
+        <div class="field-group"><input type="date" id="f_quot_date" style="margin-top:20px;"></div>
+      </div>
+      <div class="ref-row">
+        <div class="field-group"><label>Purchase Order No.</label><input type="text" id="f_po_no" placeholder="PO-xxxx"></div>
+        <div class="ref-sep">วันที่</div>
+        <div class="field-group"><input type="date" id="f_po_date" style="margin-top:20px;"></div>
+      </div>
+      <div class="ref-row">
+        <div class="field-group"><label>Job Sale No.</label><input type="text" id="f_job_no" placeholder="JS-xxxx"></div>
+        <div class="ref-sep">วันที่</div>
+        <div class="field-group"><input type="date" id="f_job_date" style="margin-top:20px;"></div>
+      </div>
+      <hr class="divider">
+      <div class="field-row cols-2">
+        <div class="field-group">
+          <label>ผลสรุป</label>
+          <select id="f_result" onchange="updateResultBadge()">
+            <option value="">-- เลือก --</option>
+            <option value="win">ได้งาน (Win)</option>
+            <option value="lose">ไม่ได้งาน (Lose)</option>
+            <option value="pending">รอผล (Pending)</option>
+          </select>
+          <div id="resultBadge"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /form-wrap -->
+
+<!-- ACTION BAR -->
+<div class="action-bar" id="actionBar">
+  <div class="action-bar-inner">
+    <button class="btn btn-secondary" onclick="showRecords()" title="ดูรายการทั้งหมด">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="3" rx="1" fill="currentColor"/><rect x="1" y="6" width="12" height="3" rx="1" fill="currentColor"/><rect x="1" y="11" width="7" height="2" rx="1" fill="currentColor"/></svg>
+      รายการ
+    </button>
+    <button class="btn btn-primary" onclick="saveRecord()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2h8l2 2v8a1 1 0 01-1 1H3a1 1 0 01-1-1V2z" stroke="white" stroke-width="1.2"/><rect x="4" y="8" width="6" height="4" rx="0.5" fill="white" opacity="0.3"/><path d="M4 2v3h6V2" stroke="white" stroke-width="1.2"/></svg>
+      บันทึก
+    </button>
+    <button class="btn btn-secondary" onclick="exportExcel()" title="ดาวน์โหลด Excel ทุก record" style="background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7;">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="#2e7d32" stroke-width="1.3"/><path d="M4 4l2.5 3L9 4M6.5 7v4" stroke="#2e7d32" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Excel
+    </button>
+    <button class="btn btn-secondary" onclick="printCurrent()" title="พิมพ์/บันทึก PDF">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="4" width="10" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 4V2h6v2" stroke="currentColor" stroke-width="1.2"/><rect x="4" y="8" width="6" height="1" rx="0.5" fill="currentColor"/><rect x="4" y="10" width="4" height="1" rx="0.5" fill="currentColor"/></svg>
+      พิมพ์/PDF
+    </button>
+    <button class="btn btn-danger" onclick="confirmClear()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3L3 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      ล้าง
+    </button>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Clear -->
+<div class="modal-overlay" id="clearModal">
+  <div class="modal-box">
+    <div class="modal-title">ล้างข้อมูลในฟอร์ม?</div>
+    <div class="modal-body">ข้อมูลที่กรอกในหน้าจอจะถูกล้างทั้งหมด (ข้อมูลที่บันทึกแล้วยังคงอยู่)</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('clearModal')">ยกเลิก</button>
+      <button class="btn btn-danger" style="flex:1" onclick="clearForm(); closeModal('clearModal')">ล้างข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Record List -->
+<div class="modal-overlay" id="recordsModal">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-title">📋 รายการบันทึกทั้งหมด</div>
+    <div id="recordCount" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;"></div>
+    <div style="background:#fffbea;border:1px solid #ffe082;border-radius:6px;padding:8px 12px;font-size:0.78rem;color:#7a5800;margin-bottom:10px;">
+      💾 ข้อมูลถูกเก็บไว้ในเครื่องของคุณ (localStorage ของเบราว์เซอร์นี้) — กด <strong>Excel</strong> เพื่อดาวน์โหลดสำรองข้อมูล
+    </div>
+    <div class="record-list" id="recordList"></div>
+    <div class="modal-actions" style="margin-top:14px;gap:8px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('recordsModal')">ปิด</button>
+      <button class="btn" style="flex:1;background:#e8f5e9;color:#2e7d32;border:1.5px solid #a5d6a7;" onclick="exportExcel(); closeModal('recordsModal')">
+        ⬇ ดาวน์โหลด Excel
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================
+// STATE
+// ========================
+let records = [];
+let currentId = null;
+const STORAGE_KEY = 'smf01_records';
+
+// ========================
+// SPEC ROWS
+// ========================
+function buildSpecRows() {
+  const tbody = document.getElementById('specBody');
+  tbody.innerHTML = '';
+  const typeOpts = ['','Counterbalance','Reach Truck','Pallet Truck','Stacker','อื่นๆ'];
+  const engines = ['Diesel','LPG','Lead-Acid Electric','Lithium Electric'];
+  for (let i = 1; i <= 5; i++) {
+    const tr = document.createElement('tr');
+    const typeSelect = `<select id="spec_type_${i}" style="min-width:120px;font-size:0.8rem;">${typeOpts.map(o=>`<option value="${o}">${o||'-- เลือก --'}</option>`).join('')}</select>`;
+    const engineCols = engines.map((eng,ei) => `
+      <td style="text-align:center;">
+        <label style="cursor:pointer;display:flex;align-items:center;justify-content:center;">
+          <input type="radio" name="spec_engine_${i}" value="${eng}" id="spec_eng_${i}_${ei}"
+            style="width:16px;height:16px;cursor:pointer;accent-color:var(--primary-light);">
+        </label>
+      </td>`).join('');
+    tr.innerHTML = `
+      <td class="row-num">${i}</td>
+      <td>${typeSelect}</td>
+      ${engineCols}
+      <td><input type="text" id="spec_brand_${i}" placeholder=""></td>
+      <td><input type="text" id="spec_model_${i}" placeholder=""></td>
+      <td><input type="text" id="spec_cap_${i}" placeholder=""></td>
+      <td><input type="text" id="spec_mast_${i}" placeholder=""></td>
+      <td><input type="text" id="spec_fork_${i}" placeholder=""></td>
+      <td><input type="text" id="spec_tire_${i}" placeholder=""></td>
+      <td><input type="text" id="spec_attach_${i}" placeholder=""></td>
+      <td><input type="text" id="spec_safety_${i}" placeholder=""></td>
+      <td><input type="number" id="spec_qty_${i}" placeholder="0" min="0" oninput="calcTotal()" style="width:60px;text-align:center;"></td>
+      <td><input type="number" id="spec_price_${i}" placeholder="0" min="0" style="width:90px;"></td>
+      <td><input type="text" id="spec_remark_${i}" placeholder=""></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function calcTotal() {
+  let total = 0;
+  for (let i = 1; i <= 5; i++) {
+    const v = parseInt(document.getElementById(`spec_qty_${i}`)?.value) || 0;
+    total += v;
+  }
+  document.getElementById('totalUnits').textContent = total;
+  document.getElementById('totalUnitsDisplay').textContent = total;
+}
+
+// ========================
+// RENT PANEL TOGGLE
+// ========================
+function toggleRentPanel() {
+  const rentChecked = ['เช่าใหม่','เช่ามือสอง'].some(v =>
+    document.querySelector(`#req_group input[value="${v}"]`)?.checked
+  );
+  document.getElementById('rent_sub_panel').style.display = rentChecked ? 'block' : 'none';
+}
+
+// ========================
+// CHECKBOXES
+// ========================
+function initCheckGroups() {
+  document.querySelectorAll('.check-label').forEach(label => {
+    const cb = label.querySelector('input[type="checkbox"]');
+    if (!cb) return;
+    cb.addEventListener('change', function() {
+      if (this.checked) label.classList.add('checked');
+      else label.classList.remove('checked');
+      // show/hide rent panel when req_group changes
+      if (label.closest('#req_group')) toggleRentPanel();
+    });
+  });
+}
+
+function getCheckedValues(groupId) {
+  const group = document.getElementById(groupId);
+  if (!group) return [];
+  return [...group.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
+}
+
+function setCheckedValues(groupId, values) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.check-label').forEach(label => {
+    const cb = label.querySelector('input[type="checkbox"]');
+    if (!cb) return;
+    const isChecked = values.includes(cb.value);
+    cb.checked = isChecked;
+    label.classList.toggle('checked', isChecked);
+  });
+}
+
+// ========================
+// RESULT BADGE
+// ========================
+function updateResultBadge() {
+  const val = document.getElementById('f_result').value;
+  const badge = document.getElementById('resultBadge');
+  const map = { win: ['win', '✓ ได้งาน (Win)'], lose: ['lose', '✗ ไม่ได้งาน (Lose)'], pending: ['pending', '⏳ รอผล (Pending)'] };
+  if (val && map[val]) {
+    badge.innerHTML = `<span class="result-badge ${map[val][0]}">${map[val][1]}</span>`;
+  } else {
+    badge.innerHTML = '';
+  }
+}
+
+// ========================
+// COLLECT / FILL FORM
+// ========================
+function collectForm() {
+  const spec = [];
+  for (let i = 1; i <= 5; i++) {
+    const engEl = document.querySelector(`input[name="spec_engine_${i}"]:checked`);
+    spec.push({
+      type: document.getElementById(`spec_type_${i}`)?.value || '',
+      engine: engEl ? engEl.value : '',
+      brand: v(`spec_brand_${i}`), model: v(`spec_model_${i}`),
+      cap: v(`spec_cap_${i}`), mast: v(`spec_mast_${i}`), fork: v(`spec_fork_${i}`),
+      tire: v(`spec_tire_${i}`), attach: v(`spec_attach_${i}`), safety: v(`spec_safety_${i}`),
+      qty: v(`spec_qty_${i}`), price: v(`spec_price_${i}`), remark: v(`spec_remark_${i}`)
+    });
+  }
+  return {
+    id: currentId || Date.now(),
+    docno: v('f_docno'), date: v('f_date'), by: v('f_by'),
+    company: v('f_company'), location: v('f_location'), address: v('f_address'),
+    tel: v('f_tel'), contact: v('f_contact'), contact_tel: v('f_contact_tel'), email: v('f_email'),
+    req: getCheckedValues('req_group'), req_other: v('f_req_other'),
+    rent_type: getCheckedValues('rent_type_group'), rent_duration: v('f_rent_duration'),
+    area: v('f_area'), shift: v('f_shift'),
+    temp: v('f_temp'), goods: v('f_goods'),
+    spec,
+    competitor: v('f_competitor'), budget: v('f_budget'), contract: v('f_contract'),
+    conditions: v('f_conditions'), remarks: v('f_remarks'),
+    sig1_name: v('f_sig1_name'), sig1_date: v('f_sig1_date'),
+    sig2_name: v('f_sig2_name'), sig2_date: v('f_sig2_date'),
+    sig3_name: v('f_sig3_name'), sig3_date: v('f_sig3_date'),
+    quot_no: v('f_quot_no'), quot_date: v('f_quot_date'),
+    po_no: v('f_po_no'), po_date: v('f_po_date'),
+    job_no: v('f_job_no'), job_date: v('f_job_date'),
+    result: v('f_result'),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function fillForm(data) {
+  const s = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  s('f_docno', data.docno); s('f_date', data.date); s('f_by', data.by);
+  s('f_company', data.company); s('f_location', data.location); s('f_address', data.address);
+  s('f_tel', data.tel); s('f_contact', data.contact); s('f_contact_tel', data.contact_tel); s('f_email', data.email);
+  setCheckedValues('req_group', data.req || []);
+  s('f_req_other', data.req_other);
+  setCheckedValues('rent_type_group', data.rent_type || []);
+  s('f_rent_duration', data.rent_duration);
+  toggleRentPanel();
+  s('f_area', data.area); s('f_shift', data.shift);
+  s('f_temp', data.temp); s('f_goods', data.goods);
+  (data.spec || []).forEach((sp, i) => {
+    const n = i + 1;
+    s(`spec_type_${n}`, sp.type);
+    if (sp.engine) {
+      const engEl = document.querySelector(`input[name="spec_engine_${n}"][value="${sp.engine}"]`);
+      if (engEl) engEl.checked = true;
+    }
+    s(`spec_brand_${n}`, sp.brand); s(`spec_model_${n}`, sp.model);
+    s(`spec_cap_${n}`, sp.cap); s(`spec_mast_${n}`, sp.mast); s(`spec_fork_${n}`, sp.fork);
+    s(`spec_tire_${n}`, sp.tire); s(`spec_attach_${n}`, sp.attach); s(`spec_safety_${n}`, sp.safety);
+    s(`spec_qty_${n}`, sp.qty); s(`spec_price_${n}`, sp.price); s(`spec_remark_${n}`, sp.remark);
+  });
+  calcTotal();
+  s('f_competitor', data.competitor); s('f_budget', data.budget); s('f_contract', data.contract);
+  s('f_conditions', data.conditions); s('f_remarks', data.remarks);
+  s('f_sig1_name', data.sig1_name); s('f_sig1_date', data.sig1_date);
+  s('f_sig2_name', data.sig2_name); s('f_sig2_date', data.sig2_date);
+  s('f_sig3_name', data.sig3_name); s('f_sig3_date', data.sig3_date);
+  s('f_quot_no', data.quot_no); s('f_quot_date', data.quot_date);
+  s('f_po_no', data.po_no); s('f_po_date', data.po_date);
+  s('f_job_no', data.job_no); s('f_job_date', data.job_date);
+  s('f_result', data.result);
+  updateResultBadge();
+}
+
+function v(id) { return document.getElementById(id)?.value || ''; }
+
+// ========================
+// SAVE / LOAD
+// ========================
+function saveRecord() {
+  const data = collectForm();
+  if (!data.docno && !data.company) { showToast('กรุณากรอกเลขที่รับเรื่อง หรือชื่อลูกค้า', true); return; }
+  const idx = records.findIndex(r => r.id === data.id);
+  if (idx >= 0) records[idx] = data;
+  else records.push(data);
+  currentId = data.id;
+  persistRecords();
+  renderTabs();
+  exportExcel(true);
+  showToast('บันทึกและดาวน์โหลด Excel สำเร็จ ✓');
+}
+
+function loadRecord(id) {
+  const rec = records.find(r => r.id === id);
+  if (!rec) return;
+  currentId = rec.id;
+  fillForm(rec);
+  renderTabs();
+  closeModal('recordsModal');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteRecord(id) {
+  records = records.filter(r => r.id !== id);
+  if (currentId === id) { currentId = null; clearForm(); }
+  persistRecords();
+  renderTabs();
+  showRecords();
+}
+
+function newRecord() {
+  currentId = null;
+  clearForm();
+  showToast('เปิดฟอร์มใหม่');
+}
+
+function clearForm() {
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    if (el.type === 'checkbox') el.checked = false;
+    else el.value = '';
+  });
+  document.querySelectorAll('.check-label').forEach(l => l.classList.remove('checked'));
+  document.getElementById('resultBadge').innerHTML = '';
+  calcTotal();
+  // Set today's date
+  document.getElementById('f_date').value = new Date().toISOString().split('T')[0];
+}
+
+function persistRecords() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch(e) {}
+}
+
+function loadPersistedRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) records = JSON.parse(raw);
+  } catch(e) { records = []; }
+}
+
+// ========================
+// TABS
+// ========================
+function renderTabs() {
+  const bar = document.getElementById('recordBar');
+  // Remove existing tabs
+  bar.querySelectorAll('.rec-tab').forEach(t => t.remove());
+  const btn = bar.querySelector('.btn-new-record');
+  records.slice(-8).forEach(rec => {
+    const tab = document.createElement('button');
+    tab.className = 'rec-tab' + (rec.id === currentId ? ' active' : '');
+    tab.textContent = rec.docno || rec.company || 'ไม่มีชื่อ';
+    tab.onclick = () => loadRecord(rec.id);
+    bar.insertBefore(tab, btn);
+  });
+}
+
+// ========================
+// MODALS
+// ========================
+function confirmClear() { document.getElementById('clearModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showRecords() {
+  const list = document.getElementById('recordList');
+  const countEl = document.getElementById('recordCount');
+  countEl.textContent = `มีข้อมูลทั้งหมด ${records.length} รายการ`;
+  if (records.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px;">ยังไม่มีข้อมูลที่บันทึก<br><small>กรอกฟอร์มแล้วกดปุ่ม "บันทึก" เพื่อเก็บข้อมูล</small></div>';
+  } else {
+    list.innerHTML = [...records].reverse().map(rec => {
+      const totalQty = (rec.spec||[]).reduce((s,sp)=>s+(parseInt(sp.qty)||0),0);
+      const reqText = (rec.req||[]).join(', ') || '-';
+      return `
+      <div class="record-item" onclick="loadRecord(${rec.id})">
+        <div style="flex:1;">
+          <div class="record-item-title">${rec.docno||'(ไม่มีเลขที่)'} — ${rec.company||'(ไม่มีชื่อ)'}</div>
+          <div class="record-item-meta">📅 ${rec.date||'-'} &nbsp;|&nbsp; 🔧 ${reqText} &nbsp;|&nbsp; 🚜 รวม ${totalQty} คัน</div>
+          <div class="record-item-meta">🕐 บันทึก: ${new Date(rec.updatedAt).toLocaleString('th-TH')}</div>
+        </div>
+        <span class="record-item-del" onclick="event.stopPropagation(); if(confirm('ลบรายการนี้?')) deleteRecord(${rec.id})" title="ลบ">✕</span>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('recordsModal').classList.add('open');
+}
+
+// ========================
+// TOAST
+// ========================
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ========================
+// EXPORT EXCEL
+// ========================
+function exportExcel(silent) {
+  if (records.length === 0) { if (!silent) showToast('ยังไม่มีข้อมูลที่บันทึก', true); return; }
+
+  const headers = [
+    'เลขที่','วันที่','รับเรื่องโดย','บริษัท/ลูกค้า','สถานที่','ที่อยู่','โทรศัพท์',
+    'ผู้ติดต่อ','โทร(ผู้ติดต่อ)','Email/Line',
+    'ความต้องการ','อื่นๆความต้องการ','ประเภทเช่า','จำนวนวัน/เดือน',
+    'พื้นที่','กะ','อุณหภูมิ','ลักษณะสินค้า',
+    'Spec1-Type','Spec1-Engine','Spec1-Brand','Spec1-Model','Spec1-Cap','Spec1-Mast','Spec1-Fork','Spec1-Tire','Spec1-Attach','Spec1-Safety','Spec1-Qty','Spec1-Price','Spec1-Remark',
+    'Spec2-Type','Spec2-Engine','Spec2-Brand','Spec2-Model','Spec2-Cap','Spec2-Mast','Spec2-Fork','Spec2-Tire','Spec2-Attach','Spec2-Safety','Spec2-Qty','Spec2-Price','Spec2-Remark',
+    'Spec3-Type','Spec3-Engine','Spec3-Brand','Spec3-Model','Spec3-Cap','Spec3-Mast','Spec3-Fork','Spec3-Tire','Spec3-Attach','Spec3-Safety','Spec3-Qty','Spec3-Price','Spec3-Remark',
+    'Spec4-Type','Spec4-Engine','Spec4-Brand','Spec4-Model','Spec4-Cap','Spec4-Mast','Spec4-Fork','Spec4-Tire','Spec4-Attach','Spec4-Safety','Spec4-Qty','Spec4-Price','Spec4-Remark',
+    'Spec5-Type','Spec5-Engine','Spec5-Brand','Spec5-Model','Spec5-Cap','Spec5-Mast','Spec5-Fork','Spec5-Tire','Spec5-Attach','Spec5-Safety','Spec5-Qty','Spec5-Price','Spec5-Remark',
+    'รวมคัน','คู่แข่ง','งบประมาณ','ระยะสัญญา','เงื่อนไข','หมายเหตุ',
+    'ผู้รับเรื่อง','วันที่ลงนาม1','ผู้ตรวจสอบ','วันที่ลงนาม2','อนุมัติราคา','วันที่ลงนาม3',
+    'QT No.','QT Date','PO No.','PO Date','Job Sale No.','Job Date','ผลสรุป','บันทึกล่าสุด'
+  ];
+
+  const esc = val => `"${String(val||'').replace(/"/g,'""')}"`;
+
+  const rows = records.map(r => {
+    const totalQty = (r.spec||[]).reduce((s,sp)=>s+(parseInt(sp.qty)||0),0);
+    const specCols = Array.from({length:5},(_,i) => {
+      const sp = (r.spec||[])[i] || {};
+      return [sp.type,sp.engine,sp.brand,sp.model,sp.cap,sp.mast,sp.fork,sp.tire,sp.attach,sp.safety,sp.qty,sp.price,sp.remark].map(esc).join(',');
+    }).join(',');
+    return [
+      r.docno,r.date,r.by,r.company,r.location,r.address,r.tel,
+      r.contact,r.contact_tel,r.email,
+      (r.req||[]).join('+'),r.req_other,(r.rent_type||[]).join('+'),r.rent_duration,
+      r.area,r.shift,r.temp,r.goods,
+      specCols,
+      totalQty,r.competitor,r.budget,r.contract,r.conditions,r.remarks,
+      r.sig1_name,r.sig1_date,r.sig2_name,r.sig2_date,r.sig3_name,r.sig3_date,
+      r.quot_no,r.quot_date,r.po_no,r.po_date,r.job_no,r.job_date,
+      r.result, new Date(r.updatedAt).toLocaleString('th-TH')
+    ].map(esc).join(',');
+  });
+
+  const csv = '\uFEFF' + headers.map(esc).join(',') + '\n' + rows.join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `SM-F-01_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  if (!silent) showToast(`ดาวน์โหลด Excel สำเร็จ (${records.length} รายการ) ✓`);
+}
+
+// ========================
+// PRINT / PDF
+// ========================
+function printCurrent() {
+  document.getElementById('printChoiceModal').classList.add('open');
+}
+function doPrint() {
+  closeModal('printChoiceModal');
+  setTimeout(() => window.print(), 200);
+}
+function doExportPDF() {
+  closeModal('printChoiceModal');
+  setTimeout(() => {
+    showToast('เปิดหน้าต่างพิมพ์ → เลือก "Save as PDF"');
+    setTimeout(() => window.print(), 600);
+  }, 200);
+}
+
+// ========================
+// INIT
+// ========================
+buildSpecRows();
+initCheckGroups();
+loadPersistedRecords();
+renderTabs();
+document.getElementById('f_date').value = new Date().toISOString().split('T')[0];
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+</script>
+
+<style>
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: white !important; padding-bottom: 0 !important; font-size: 11pt; }
+  .form-header { position: static !important; background: #1a3a5c !important; color: white !important; padding: 12px 16px !important; }
+  .record-bar, .action-bar, .modal-overlay { display: none !important; }
+  .form-wrap { max-width: 100% !important; padding: 8px !important; }
+  .section { box-shadow: none !important; border: 1px solid #aaa !important; margin-bottom: 8px !important; page-break-inside: avoid; }
+  .section-header { background: #eef3fa !important; padding: 6px 12px !important; }
+  .section-body { padding: 8px 12px !important; }
+  input, select, textarea {
+    border: none !important; border-bottom: 1px solid #aaa !important;
+    background: transparent !important; box-shadow: none !important;
+    padding: 2px 0 !important; font-size: 10pt !important;
+  }
+  textarea { min-height: 40px !important; }
+  select { appearance: none !important; -webkit-appearance: none !important; background-image: none !important; }
+  .check-label { border: 1px solid #ccc !important; padding: 2px 6px !important; font-size: 9pt !important; }
+  .check-label.checked { background: #dde9f7 !important; border-color: #2457a0 !important; }
+  .spec-table th { background: #1a3a5c !important; color: white !important; font-size: 8pt !important; padding: 4px !important; }
+  .spec-table td { font-size: 8pt !important; padding: 2px 3px !important; }
+  .spec-table input { border: none !important; border-bottom: 1px solid #ddd !important; font-size: 8pt !important; }
+  .total-display { border: 1px solid #1a3a5c !important; }
+  #rent_sub_panel { border: 1px solid #2457a0 !important; }
+  .sig-grid { grid-template-columns: repeat(3,1fr) !important; }
+  .result-badge { border: 1px solid #ccc !important; }
+  .btn-new-record { display: none !important; }
+}
+</style>
+<!-- MODAL: Print Choice -->
+<div class="modal-overlay" id="printChoiceModal">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-title">🖨️ พิมพ์ / บันทึก PDF</div>
+    <div class="modal-body">เลือกรูปแบบที่ต้องการ</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <button class="btn btn-primary" onclick="doPrint()" style="justify-content:flex-start;gap:12px;padding:14px 16px;">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="6" width="14" height="9" rx="1.5" stroke="white" stroke-width="1.5"/><path d="M6 6V3h8v3" stroke="white" stroke-width="1.5"/><rect x="6" y="12" width="8" height="1.5" rx="0.5" fill="white"/><rect x="6" y="14.5" width="5" height="1.5" rx="0.5" fill="white"/></svg>
+        <div style="text-align:left;">
+          <div style="font-weight:700;">พิมพ์กระดาษ</div>
+          <div style="font-size:0.75rem;opacity:0.85;">ส่งไปยังเครื่องพิมพ์โดยตรง</div>
+        </div>
+      </button>
+      <button class="btn" onclick="doExportPDF()" style="background:#f3e5f5;color:#6a1b9a;border:1.5px solid #ce93d8;justify-content:flex-start;gap:12px;padding:14px 16px;">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="#6a1b9a" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#6a1b9a" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <div style="text-align:left;">
+          <div style="font-weight:700;color:#6a1b9a;">บันทึกเป็น PDF</div>
+          <div style="font-size:0.75rem;color:#8e44ad;">เปิด dialog พิมพ์ → เลือก Save as PDF</div>
+        </div>
+      </button>
+    </div>
+    <button class="btn btn-secondary" style="width:100%;" onclick="closeModal('printChoiceModal')">ยกเลิก</button>
+  </div>
+</div>
+
+</body>
+</html>
